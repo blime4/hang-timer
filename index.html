@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EFEAE2">
+<title>岩点 · 悬挂计时器</title>
+<meta name="description" content="攀岩居家训练的小工具：7-3 悬挂打点计时器，时间全部可调。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M30 6c18-3 30 9 28 24s-10 26-26 28S4 50 6 34 14 9 30 6z' fill='%23FF4B1F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-phase="idle">
+
+<svg class="wall" id="wall" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <b data-i18n="app.title">岩点</b>
+      <i>HANG TIMER</i>
+    </div>
+    <nav class="nav">
+      <button data-open="sec-presets" data-i18n="nav.presets">方案</button>
+      <button data-open="sec-params" data-i18n="nav.params">设置</button>
+      <button data-open="sec-log" data-i18n="nav.log">记录</button>
+      <button id="btnHelp" title="怎么用">?</button>
+      <button id="btnLang" title="繁 / 简">繁</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+
+    <div class="meta">
+      <div class="now">
+        <h2 class="phase"><i></i><span id="phaseChip">就绪</span></h2>
+        <p class="hint" id="phaseHint"></p>
+      </div>
+      <span class="next" id="phaseNext"></span>
+    </div>
+
+    <div class="hold" id="hold">
+      <svg class="blob" viewBox="0 0 400 400" aria-hidden="true">
+        <circle class="track" cx="200" cy="200" r="192"/>
+        <circle class="arc" id="arc" cx="200" cy="200" r="192"/>
+        <path class="shape" id="shape" d="M200 36c90 0 164 74 164 164s-74 164-164 164S36 290 36 200 110 36 200 36Z"/>
+        <ellipse class="sheen" cx="158" cy="108" rx="62" ry="30" transform="rotate(-24 158 108)"/>
+        <circle class="bolt" cx="246" cy="132" r="10"/>
+        <circle class="bolt-in" cx="246" cy="132" r="4.2"/>
+      </svg>
+      <div class="readout" id="readout">
+        <span class="num" id="timeMain">7</span><span class="tenths" id="timeTenths">.0</span>
+      </div>
+      <div class="chalk" id="chalk" aria-hidden="true"></div>
+    </div>
+
+    <div class="subrow">
+      <p class="sub" id="timeSub"></p>
+      <span class="sets" id="setsBar"></span>
+    </div>
+
+    <svg class="route" id="route" viewBox="0 0 540 100" aria-hidden="true"></svg>
+
+    <button class="plan" id="planLine" data-open="sec-params"></button>
+
+    <div class="controls">
+      <button class="btn" id="btnStart">
+        <span class="ico-play" aria-hidden="true"></span>
+        <span id="btnStartLabel">开始</span>
+      </button>
+      <div class="minor">
+        <button id="btnReset" data-i18n="btn.reset">重置</button>
+        <button id="btnSkip" data-i18n="btn.skip">跳过</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="ico" id="btnSound" aria-pressed="true" title="声音提示">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <button class="ico" id="btnTick" aria-pressed="false" title="每秒打点">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke-width="1.7"/><path d="M12 12V6.8" fill="none" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <p class="keys" data-i18n="hint.keys">空格 开始 / 暂停 · R 重置 · S 跳过 · Esc 关闭面板</p>
+  </main>
+</div>
+
+<!-- 首次使用引导 -->
+<div class="scrim" id="scrim"></div>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="intro-card">
+    <h3 data-i18n="intro.title">怎么用</h3>
+    <ol>
+      <li><span>1</span><div><b data-i18n="intro.1.t">调时间</b><p data-i18n="intro.1.d">点右上角「设置」，悬挂、休息、次数、组数都能改。</p></div></li>
+      <li><span>2</span><div><b data-i18n="intro.2.t">按开始</b><p data-i18n="intro.2.d">橙色是悬挂（手指挂住板子），青色是休息（松手）。</p></div></li>
+      <li><span>3</span><div><b data-i18n="intro.3.t">听声音</b><p data-i18n="intro.3.d">每段切换有提示音，最后 3 秒会打点。</p></div></li>
+    </ol>
+    <div class="legend">
+      <span><i style="background:var(--hang)"></i><em data-i18n="phase.hang">悬挂</em></span>
+      <span><i style="background:var(--rest)"></i><em data-i18n="phase.rest">休息</em></span>
+      <span><i style="background:var(--prep)"></i><em data-i18n="phase.prep">准备</em></span>
+    </div>
+    <button class="btn" id="btnIntroOk" data-i18n="intro.ok">开始训练</button>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header>
+    <b data-i18n="drawer.title">训练</b>
+    <button class="close" id="btnClose" aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="drawer-body">
+    <section id="sec-presets">
+      <h2 data-i18n="preset.title">训练方案</h2>
+      <div class="presets" id="presets"></div>
+    </section>
+    <section id="sec-params">
+      <h2 data-i18n="param.title">时间设置</h2>
+      <div class="params" id="params"></div>
+      <div class="summary" id="summary"></div>
+    </section>
+    <section id="sec-log">
+      <h2><span data-i18n="log.title">训练记录</span><button class="link" id="btnClearLog" data-i18n="log.clear">清空</button></h2>
+      <div class="stats" id="stats"></div>
+      <ul class="log" id="log"></ul>
+    </section>
+    <p class="note" data-i18n="foot.note">数据只保存在本机浏览器里 · 上板前记得先热身</p>
+  </div>
+</aside>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
