@@ -28,7 +28,7 @@
       'sets.total': '共 <b>{b}</b> 组', 'sets.now': '第 <b>{a}</b> / {b} 组',
       'plan': '<b>{h}</b> 挂 · <b>{r}</b> 歇 · <b>{n}</b> 次 × <b>{s}</b> 组', 'plan.edit': '调整',
       'btn.start': '开始', 'btn.pause': '暂停', 'btn.resume': '继续', 'btn.reset': '重置', 'btn.skip': '跳过',
-      'hint.keys': '空格 开始 / 暂停 · R 重置 · S 跳过 · Esc 关闭面板',
+      'hint.keys': '空格 开始 / 暂停 · R 重置 · S 跳过 · V 语音 · Esc 关闭面板',
       'preset.title': '训练方案', 'param.title': '时间设置', 'log.title': '训练记录', 'log.clear': '清空',
       'next.label': '下一段',
       'p.hang': '悬挂', 'p.hang.d': '手指发力在板上的时间',
@@ -47,8 +47,14 @@
       'intro.title': '怎么用',
       'intro.1.t': '调时间', 'intro.1.d': '点右上角「设置」，悬挂、休息、次数、组数都能改。',
       'intro.2.t': '按开始', 'intro.2.d': '橙色是悬挂（手指挂住板子），青色是休息（松手）。',
-      'intro.3.t': '听声音', 'intro.3.d': '每段切换有提示音，最后 3 秒会打点。',
-      'intro.ok': '知道了'
+      'intro.3.t': '听声音', 'intro.3.d': '每段切换有提示音，最后 3 秒打点；也可以打开「语音提示」，直接听口令。',
+      'intro.ok': '知道了',
+      'tip.sound': '声音提示', 'tip.tick': '每秒打点', 'tip.voice': '语音提示',
+      'tip.help': '怎么用', 'tip.lang': '繁 / 简',
+      'v.on': '语音提示已开启',
+      'v.prep': '准备', 'v.hang': '悬挂', 'v.hangLast': '最后一挂',
+      'v.rest': '休息', 'v.setRest': '组间休息', 'v.done': '训练完成',
+      'v.set': '第 {s} 组', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一'
     },
     tw: {
       'app.title': '岩點',
@@ -69,7 +75,7 @@
       'sets.total': '共 <b>{b}</b> 組', 'sets.now': '第 <b>{a}</b> / {b} 組',
       'plan': '<b>{h}</b> 掛 · <b>{r}</b> 歇 · <b>{n}</b> 次 × <b>{s}</b> 組', 'plan.edit': '調整',
       'btn.start': '開始', 'btn.pause': '暫停', 'btn.resume': '繼續', 'btn.reset': '重置', 'btn.skip': '跳過',
-      'hint.keys': '空格 開始 / 暫停 · R 重置 · S 跳過 · Esc 關閉面板',
+      'hint.keys': '空格 開始 / 暫停 · R 重置 · S 跳過 · V 語音 · Esc 關閉面板',
       'preset.title': '訓練方案', 'param.title': '時間設定', 'log.title': '訓練記錄', 'log.clear': '清空',
       'next.label': '下一段',
       'p.hang': '懸掛', 'p.hang.d': '手指發力在板上的時間',
@@ -88,12 +94,18 @@
       'intro.title': '怎麼用',
       'intro.1.t': '調時間', 'intro.1.d': '點右上角「設定」，懸掛、休息、次數、組數都能改。',
       'intro.2.t': '按開始', 'intro.2.d': '橙色是懸掛（手指掛住板子），青色是休息（鬆手）。',
-      'intro.3.t': '聽聲音', 'intro.3.d': '每段切換有提示音，最後 3 秒會打點。',
-      'intro.ok': '知道了'
+      'intro.3.t': '聽聲音', 'intro.3.d': '每段切換有提示音，最後 3 秒打點；也可以打開「語音提示」，直接聽口令。',
+      'intro.ok': '知道了',
+      'tip.sound': '聲音提示', 'tip.tick': '每秒打點', 'tip.voice': '語音提示',
+      'tip.help': '怎麼用', 'tip.lang': '繁 / 簡',
+      'v.on': '語音提示已開啟',
+      'v.prep': '準備', 'v.hang': '懸掛', 'v.hangLast': '最後一掛',
+      'v.rest': '休息', 'v.setRest': '組間休息', 'v.done': '訓練完成',
+      'v.set': '第 {s} 組', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一'
     }
   };
 
-  const opts = Object.assign({ sound: true, tick: false, lang: 'zh' }, store.opts || {});
+  const opts = Object.assign({ sound: true, tick: false, voice: false, lang: 'zh' }, store.opts || {});
   const cfg = Object.assign({ hang: 7, rest: 3, reps: 6, sets: 3, setRest: 60, prep: 3, tail: true }, store.cfg || {});
   let log = Array.isArray(store.log) ? store.log : [];
 
@@ -162,6 +174,49 @@
     beat: () => tone(900, 0.03, { gain: 0.06 })
   };
 
+  /* ── 语音提示（Web Speech API，可选） ── */
+  const TTS = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  let voices = [];
+  function loadVoices() { try { voices = window.speechSynthesis.getVoices() || []; } catch { voices = []; } }
+  if (TTS) {
+    loadVoices();
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+    else window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  function pickVoice() {
+    if (!voices.length) loadVoices();
+    const want = opts.lang === 'tw' ? ['zh-tw', 'zh-hk', 'zh'] : ['zh-cn', 'zh-hans', 'zh'];
+    for (const w of want) {
+      const v = voices.find(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(w));
+      if (v) return v;
+    }
+    return null;
+  }
+  function say(text, rate = 1.05) {
+    if (!opts.voice || !TTS || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = opts.lang === 'tw' ? 'zh-TW' : 'zh-CN';
+      const v = pickVoice(); if (v) u.voice = v;
+      u.rate = rate; u.volume = 1;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+  function hush() { if (TTS) { try { window.speechSynthesis.cancel(); } catch {} } }
+
+  function speakPhase(p) {
+    if (p === 'prep') return say(t('v.prep'));
+    if (p === 'hang') {
+      let s = S.rep === cfg.reps ? t('v.hangLast') : t('v.hang');
+      if (S.rep === 1 && S.set > 1) s = t('v.set', { s: S.set }) + '，' + s;
+      return say(s);
+    }
+    if (p === 'rest') return say(t('v.rest'));
+    if (p === 'setRest') return say(t('v.setRest'));
+    if (p === 'done') return say(t('v.done'));
+  }
+
   /* ── 屏幕常亮 ── */
   let wake = null;
   async function wakeOn() { try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch {} }
@@ -171,6 +226,7 @@
   function enter(phase) {
     S.phase = phase; S.t = 0;
     if (snd[phase]) snd[phase]();
+    speakPhase(phase);
     if (phase === 'hang') puff();
     if (phase === 'done') finish();
     morphTo(phase);
@@ -208,7 +264,11 @@
     const dur = durOf(S.phase);
     const rem = dur - S.t;
     if (Math.floor(S.t) > before && rem > 0.05) {
-      if (rem <= 3) snd.tick(); else if (opts.tick) snd.beat();
+      if (rem <= 3) {
+        snd.tick();
+        const n = Math.round(rem);
+        if (n >= 1 && n <= 3) say(t('v.n' + n), 1.2);
+      } else if (opts.tick) snd.beat();
     }
     if (S.t >= dur) advance();
     render();
@@ -227,11 +287,11 @@
   }
   function pause() {
     S.running = false; S.paused = true;
-    cancelAnimationFrame(S.raf); wakeOff(); renderStatic();
+    cancelAnimationFrame(S.raf); wakeOff(); hush(); renderStatic();
   }
   function reset() {
     S.running = false; S.paused = false; S.phase = 'idle'; S.t = 0; S.rep = 1; S.set = 1; S.tail = false;
-    cancelAnimationFrame(S.raf); wakeOff();
+    cancelAnimationFrame(S.raf); wakeOff(); hush();
     morphTo('idle');
     renderStatic(); render();
   }
@@ -482,6 +542,9 @@
   function applyLang() {
     document.documentElement.lang = opts.lang === 'tw' ? 'zh-Hant' : 'zh-CN';
     document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-title]').forEach(n => { n.title = t(n.dataset.i18nTitle); });
+    $('#btnHelp').title = t('tip.help');
+    $('#btnLang').title = t('tip.lang');
     $('#btnLang').textContent = opts.lang === 'zh' ? '繁' : '简';
     renderPresets(); renderParams(); renderLog(); renderStatic(); render();
   }
@@ -534,6 +597,13 @@
     opts.tick = !opts.tick; store.opts = opts; save();
     e.currentTarget.setAttribute('aria-pressed', opts.tick);
   });
+  const btnVoice = $('#btnVoice');
+  if (!TTS) { btnVoice.hidden = true; opts.voice = false; }
+  btnVoice.addEventListener('click', () => {
+    opts.voice = !opts.voice; store.opts = opts; save();
+    btnVoice.setAttribute('aria-pressed', opts.voice);
+    if (opts.voice) say(t('v.on')); else hush();
+  });
   $('#btnLang').addEventListener('click', () => {
     opts.lang = opts.lang === 'zh' ? 'tw' : 'zh'; store.opts = opts; save(); applyLang();
   });
@@ -572,12 +642,14 @@
     if (e.code === 'Space') { e.preventDefault(); toggle(); }
     else if (e.key === 'r' || e.key === 'R') reset();
     else if (e.key === 's' || e.key === 'S') skip();
+    else if ((e.key === 'v' || e.key === 'V') && TTS) btnVoice.click();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.running) pause(); });
 
   /* ── 初始化 ── */
   $('#btnSound').setAttribute('aria-pressed', opts.sound);
   $('#btnTick').setAttribute('aria-pressed', opts.tick);
+  btnVoice.setAttribute('aria-pressed', opts.voice);
   paintWall();
   morphTo('idle');
   applyLang();
