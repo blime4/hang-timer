@@ -14,6 +14,9 @@
       'nav.presets': '方案', 'nav.params': '设置', 'nav.log': '记录', 'drawer.title': '训练',
       'phase.idle': '就绪', 'phase.prep': '准备', 'phase.hang': '悬挂',
       'phase.rest': '休息', 'phase.setRest': '组间休息', 'phase.done': '完成',
+      'en.idle': 'READY', 'en.prep': 'GET READY', 'en.hang': 'HANG',
+      'en.rest': 'REST', 'en.setRest': 'SET BREAK', 'en.done': 'DONE',
+      'f.now': '进度',
       'hint.idle': '按「开始」进入训练',
       'hint.prep': '准备上板 · 深呼吸',
       'hint.hang': '手指挂住板子 · 收紧核心',
@@ -21,7 +24,7 @@
       'hint.tail': '最后一挂完成 · 缓一缓',
       'hint.setRest': '组间休息 · 喝口水',
       'hint.done': '全部完成 · 记得拉伸',
-      'sub.idle': '每组 {a} 秒 · 共悬挂 {t}',
+      'sub.idle': '每组 {a} 秒 · 共 {b} 组 · 悬挂 {t}',
       'sub.run': '第 {s} 组 · 第 {r} / {n} 次',
       'sub.setRest': '第 {s} 组完成',
       'sub.done': '本次共悬挂 {t}',
@@ -61,6 +64,9 @@
       'nav.presets': '方案', 'nav.params': '設定', 'nav.log': '記錄', 'drawer.title': '訓練',
       'phase.idle': '就緒', 'phase.prep': '準備', 'phase.hang': '懸掛',
       'phase.rest': '休息', 'phase.setRest': '組間休息', 'phase.done': '完成',
+      'en.idle': 'READY', 'en.prep': 'GET READY', 'en.hang': 'HANG',
+      'en.rest': 'REST', 'en.setRest': 'SET BREAK', 'en.done': 'DONE',
+      'f.now': '進度',
       'hint.idle': '按「開始」進入訓練',
       'hint.prep': '準備上板 · 深呼吸',
       'hint.hang': '手指掛住板子 · 收緊核心',
@@ -68,7 +74,7 @@
       'hint.tail': '最後一掛完成 · 緩一緩',
       'hint.setRest': '組間休息 · 喝口水',
       'hint.done': '全部完成 · 記得拉伸',
-      'sub.idle': '每組 {a} 秒 · 共懸掛 {t}',
+      'sub.idle': '每組 {a} 秒 · 共 {b} 組 · 懸掛 {t}',
       'sub.run': '第 {s} 組 · 第 {r} / {n} 次',
       'sub.setRest': '第 {s} 組完成',
       'sub.done': '本次共懸掛 {t}',
@@ -336,44 +342,59 @@
   const shapeCache = {};
   const shapeOf = (p) => shapeCache[p] || (shapeCache[p] = genHold(SHAPE_SEED[p] || 11, 200, 200, 166, 10, 0.13));
   let curPts = null, morphRaf = 0;
+  function setShape(d) { el.shape.setAttribute('d', d); el.shade.setAttribute('d', d); }
   function morphTo(phase) {
     const to = shapeOf(phase);
-    if (!curPts) { curPts = to.map(p => p.slice()); el.shape.setAttribute('d', toPath(curPts)); return; }
+    if (!curPts) { curPts = to.map(p => p.slice()); setShape(toPath(curPts)); return; }
     const from = curPts.map(p => p.slice());
     const t0 = performance.now(), dur = 640;
     cancelAnimationFrame(morphRaf);
     const step = (now) => {
       const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
       curPts = from.map((p, i) => [p[0] + (to[i][0] - p[0]) * e, p[1] + (to[i][1] - p[1]) * e]);
-      el.shape.setAttribute('d', toPath(curPts));
+      setShape(toPath(curPts));
       if (k < 1) morphRaf = requestAnimationFrame(step);
     };
     morphRaf = requestAnimationFrame(step);
   }
   function paintWall() {
     const w = $('#wall'); if (!w) return;
-    const holds = [[118, 128, 58, 101], [1078, 152, 42, 202], [1052, 668, 54, 303], [196, 690, 38, 404], [620, 96, 24, 505]];
-    const cracks = [
-      'M-20 214C120 184 240 262 420 232S700 152 900 212 1150 252 1240 222',
-      'M168 830C246 702 304 640 384 560S520 420 500 320',
-      'M1240 484C1080 462 960 522 860 502S700 562 640 542'
-    ];
-    w.innerHTML = holds.map(([x, y, r, seed]) => `<path d="${toPath(genHold(seed, x, y, r, 8, 0.2))}"/>`).join('')
-      + cracks.map(d => `<path class="crack" d="${d}"/>`).join('');
+    const holds = [[1092, 126, 46, 202], [1046, 672, 52, 303], [168, 706, 36, 404]];
+    w.innerHTML = holds.map(([x, y, r, seed]) => `<path d="${toPath(genHold(seed, x, y, r, 8, 0.2))}"/>`).join('');
   }
 
   /* ── 渲染 ── */
   const el = {
-    body: document.body, chip: $('#phaseChip'), hint: $('#phaseHint'), next: $('#phaseNext'),
+    body: document.body, chip: $('#phaseChip'), en: $('#phaseEn'), hint: $('#phaseHint'), next: $('#phaseNext'),
     readout: $('#readout'), main: $('#timeMain'), tenths: $('#timeTenths'), sub: $('#timeSub'),
-    arc: $('#arc'), shape: $('#shape'), chalk: $('#chalk'),
-    route: $('#route'), sets: $('#setsBar'), plan: $('#planLine'),
+    dial: $('#dial'), shape: $('#shape'), shade: $('#shapeShade'), chalk: $('#chalk'),
+    route: $('#route'), plan: $('#planLine'),
     startLabel: $('#btnStartLabel'),
     presets: $('#presets'), params: $('#params'), summary: $('#summary'),
     stats: $('#stats'), log: $('#log'),
     drawer: $('#drawer'), scrim: $('#scrim'), intro: $('#intro')
   };
-  const C = 2 * Math.PI * 192;
+
+  /* 打点刻度环：60 格刻度，剩余时间从 12 点方向顺时针熄灭 */
+  const DIAL_N = 60;
+  let dialLit = -1;
+  function buildDial() {
+    const inner = 183, outer = 196;
+    let h = '';
+    for (let i = 0; i < DIAL_N; i++) {
+      const a = (-90 + (i / DIAL_N) * 360) * Math.PI / 180;
+      const c = Math.cos(a), s = Math.sin(a);
+      h += `<line x1="${f1(200 + c * inner)}" y1="${f1(200 + s * inner)}" x2="${f1(200 + c * outer)}" y2="${f1(200 + s * outer)}" stroke-width="2.4"/>`;
+    }
+    el.dial.innerHTML = h;
+  }
+  function paintDial(frac) {
+    const lit = frac <= 0 ? 0 : Math.min(DIAL_N, Math.ceil(frac * DIAL_N - 1e-6));
+    if (lit === dialLit) return;
+    dialLit = lit;
+    const lines = el.dial.children;
+    for (let i = 0; i < lines.length; i++) lines[i].setAttribute('class', i < lit ? 'on' : '');
+  }
 
   function puff() {
     if (!el.chalk) return;
@@ -435,13 +456,8 @@
     el.readout.classList.toggle('is-wide', txt.length >= 3);
     el.tenths.textContent = done ? '' : '.' + Math.floor((shown % 1) * 10);
 
-    el.arc.style.strokeDasharray = C;
-    el.arc.style.strokeDashoffset = C * (1 - frac);
-
+    paintDial(done ? 1 : frac);
     renderRoute();
-    el.sets.innerHTML = idle || done
-      ? t('sets.total', { b: cfg.sets })
-      : t('sets.now', { a: S.set, b: cfg.sets });
   }
 
   function renderStatic() {
@@ -450,6 +466,7 @@
     el.body.classList.toggle('is-running', S.running);
     el.body.classList.toggle('is-paused', S.paused);
     el.chip.textContent = t('phase.' + p);
+    el.en.textContent = t('en.' + p);
     el.startLabel.textContent = S.running ? t('btn.pause') : S.paused ? t('btn.resume') : t('btn.start');
 
     // 当前阶段在做什么
@@ -468,13 +485,15 @@
       : cfg.setRest > 0 ? `${t('phase.setRest')} ${cfg.setRest}s`
       : cfg.prep > 0 ? `${t('phase.prep')} ${cfg.prep}s` : H;
     let nx = '';
-    if (p === 'prep' || p === 'setRest') nx = H;
+    if (p === 'idle') nx = cfg.prep > 0 ? `${t('phase.prep')} ${cfg.prep}s` : H;
+    else if (p === 'prep' || p === 'setRest') nx = H;
     else if (p === 'hang') nx = (S.rep < cfg.reps || (cfg.tail && cfg.rest > 0)) ? R : after;
     else if (p === 'rest') nx = S.tail ? after : H;
-    el.next.innerHTML = nx ? `${t('next.label')} · <b>${nx}</b>` : '';
+    else if (p === 'done') nx = '—';
+    el.next.innerHTML = nx ? `<b>${nx}</b>` : '—';
 
     let sub = '';
-    if (p === 'idle') sub = t('sub.idle', { a: perSet(), t: fmtDur(totalHang()) });
+    if (p === 'idle') sub = t('sub.idle', { a: perSet(), b: cfg.sets, t: fmtDur(totalHang()) });
     else if (p === 'setRest') sub = t('sub.setRest', { s: S.set });
     else if (p === 'done') sub = t('sub.done', { t: fmtDur(totalHang()) });
     else sub = t('sub.run', { s: S.set, r: S.rep, n: cfg.reps });
@@ -651,6 +670,7 @@
   $('#btnTick').setAttribute('aria-pressed', opts.tick);
   btnVoice.setAttribute('aria-pressed', opts.voice);
   paintWall();
+  buildDial();
   morphTo('idle');
   applyLang();
   if (!store.intro) showIntro();
