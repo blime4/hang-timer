@@ -20,14 +20,18 @@
     <div class="brand">
       <span class="mark" aria-hidden="true"></span>
       <b data-i18n="app.title">岩点</b>
-      <i>HANG TIMER</i>
+      <i data-i18n="app.sub">HANG TIMER</i>
     </div>
     <nav class="nav">
       <button data-open="sec-presets" data-i18n="nav.presets">方案</button>
       <button data-open="sec-params" data-i18n="nav.params">设置</button>
       <button data-open="sec-log" data-i18n="nav.log">记录</button>
       <button id="btnHelp" title="怎么用">?</button>
-      <button id="btnLang" title="繁 / 简">繁</button>
+      <div class="langs" id="langs" role="group" aria-label="Language">
+        <button data-lang="zh" aria-pressed="true" title="简体中文">简</button>
+        <button data-lang="tw" aria-pressed="false" title="繁體中文">繁</button>
+        <button data-lang="en" aria-pressed="false" title="English">EN</button>
+      </div>
     </nav>
   </header>
 
@@ -121,7 +125,7 @@
 <aside class="drawer" id="drawer" aria-hidden="true">
   <header>
     <b data-i18n="drawer.title">训练</b>
-    <button class="close" id="btnClose" aria-label="关闭">
+    <button class="close" id="btnClose" aria-label="关闭" data-i18n-label="drawer.close">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>
   </header>

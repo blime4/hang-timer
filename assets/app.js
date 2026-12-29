@@ -10,8 +10,10 @@
   /* ── 文案（简体 / 繁體） ── */
   const I18N = {
     zh: {
-      'app.title': '岩点',
+      'app.title': '岩点', 'app.sub': 'HANG TIMER', 'doc.title': '岩点 · 悬挂计时器',
+      'doc.desc': '攀岩居家训练的小工具：7-3 悬挂打点计时器，时间全部可调。',
       'nav.presets': '方案', 'nav.params': '设置', 'nav.log': '记录', 'drawer.title': '训练',
+      'drawer.close': '关闭',
       'phase.idle': '就绪', 'phase.prep': '准备', 'phase.hang': '悬挂',
       'phase.rest': '休息', 'phase.setRest': '组间休息', 'phase.done': '完成',
       'en.idle': 'READY', 'en.prep': 'GET READY', 'en.hang': 'HANG',
@@ -29,7 +31,7 @@
       'sub.setRest': '第 {s} 组完成',
       'sub.done': '本次共悬挂 {t}',
       'sets.total': '共 <b>{b}</b> 组', 'sets.now': '第 <b>{a}</b> / {b} 组',
-      'plan': '<b>{h}</b> 挂 · <b>{r}</b> 歇 · <b>{n}</b> 次 × <b>{s}</b> 组', 'plan.edit': '调整',
+      'plan': '<b>{h}</b> 挂 · <b>{r}</b> 歇 · <b>{n}</b> {nu} × <b>{s}</b> {su}', 'plan.edit': '调整',
       'btn.start': '开始', 'btn.pause': '暂停', 'btn.resume': '继续', 'btn.reset': '重置', 'btn.skip': '跳过',
       'hint.keys': '空格 开始 / 暂停 · R 重置 · S 跳过 · V 语音 · Esc 关闭面板',
       'preset.title': '训练方案', 'param.title': '时间设置', 'log.title': '训练记录', 'log.clear': '清空',
@@ -57,11 +59,13 @@
       'v.on': '语音提示已开启',
       'v.prep': '准备', 'v.hang': '悬挂', 'v.hangLast': '最后一挂',
       'v.rest': '休息', 'v.setRest': '组间休息', 'v.done': '训练完成',
-      'v.set': '第 {s} 组', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一'
+      'v.set': '第 {s} 组', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一', 'v.sep': '，'
     },
     tw: {
-      'app.title': '岩點',
+      'app.title': '岩點', 'app.sub': 'HANG TIMER', 'doc.title': '岩點 · 懸掛計時器',
+      'doc.desc': '攀岩居家訓練的小工具：7-3 懸掛打點計時器，時間全部可調。',
       'nav.presets': '方案', 'nav.params': '設定', 'nav.log': '記錄', 'drawer.title': '訓練',
+      'drawer.close': '關閉',
       'phase.idle': '就緒', 'phase.prep': '準備', 'phase.hang': '懸掛',
       'phase.rest': '休息', 'phase.setRest': '組間休息', 'phase.done': '完成',
       'en.idle': 'READY', 'en.prep': 'GET READY', 'en.hang': 'HANG',
@@ -79,7 +83,7 @@
       'sub.setRest': '第 {s} 組完成',
       'sub.done': '本次共懸掛 {t}',
       'sets.total': '共 <b>{b}</b> 組', 'sets.now': '第 <b>{a}</b> / {b} 組',
-      'plan': '<b>{h}</b> 掛 · <b>{r}</b> 歇 · <b>{n}</b> 次 × <b>{s}</b> 組', 'plan.edit': '調整',
+      'plan': '<b>{h}</b> 掛 · <b>{r}</b> 歇 · <b>{n}</b> {nu} × <b>{s}</b> {su}', 'plan.edit': '調整',
       'btn.start': '開始', 'btn.pause': '暫停', 'btn.resume': '繼續', 'btn.reset': '重置', 'btn.skip': '跳過',
       'hint.keys': '空格 開始 / 暫停 · R 重置 · S 跳過 · V 語音 · Esc 關閉面板',
       'preset.title': '訓練方案', 'param.title': '時間設定', 'log.title': '訓練記錄', 'log.clear': '清空',
@@ -107,11 +111,74 @@
       'v.on': '語音提示已開啟',
       'v.prep': '準備', 'v.hang': '懸掛', 'v.hangLast': '最後一掛',
       'v.rest': '休息', 'v.setRest': '組間休息', 'v.done': '訓練完成',
-      'v.set': '第 {s} 組', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一'
+      'v.set': '第 {s} 組', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一', 'v.sep': '，'
+    },
+    en: {
+      'app.title': 'Hold', 'app.sub': 'HANG TIMER', 'doc.title': 'Hold · Hang Timer',
+      'doc.desc': 'A home climbing training tool: 7-3 hang interval timer, every value adjustable.',
+      'nav.presets': 'Plans', 'nav.params': 'Settings', 'nav.log': 'Log', 'drawer.title': 'Training',
+      'drawer.close': 'Close',
+      'phase.idle': 'Ready', 'phase.prep': 'Get ready', 'phase.hang': 'Hang',
+      'phase.rest': 'Rest', 'phase.setRest': 'Set break', 'phase.done': 'Done',
+      'en.idle': 'READY', 'en.prep': 'GET READY', 'en.hang': 'HANG',
+      'en.rest': 'REST', 'en.setRest': 'SET BREAK', 'en.done': 'DONE',
+      'f.now': 'Progress',
+      'hint.idle': 'Press Start to begin',
+      'hint.prep': 'Chalk up · take a deep breath',
+      'hint.hang': 'Fingers on the edge · brace your core',
+      'hint.rest': 'Let go · shake out your arms',
+      'hint.tail': 'Last rep done · ease off',
+      'hint.setRest': 'Set break · take a sip of water',
+      'hint.done': 'All done · remember to stretch',
+      'sub.idle': '{a}s per set · {b} {su} · {t} total',
+      'sub.run': 'Set {s} · rep {r} / {n}',
+      'sub.setRest': 'Set {s} complete',
+      'sub.done': '{t} hanging this session',
+      'sets.total': '<b>{b}</b> sets', 'sets.now': 'Set <b>{a}</b> / {b}',
+      'plan': '<b>{h}</b>s on · <b>{r}</b>s off · <b>{n}</b> {nu} × <b>{s}</b> {su}', 'plan.edit': 'Edit',
+      'btn.start': 'Start', 'btn.pause': 'Pause', 'btn.resume': 'Resume', 'btn.reset': 'Reset', 'btn.skip': 'Skip',
+      'hint.keys': 'Space start / pause · R reset · S skip · V voice · Esc close panel',
+      'preset.title': 'Training plans', 'param.title': 'Timing', 'log.title': 'Training log', 'log.clear': 'Clear',
+      'next.label': 'Next',
+      'p.hang': 'Hang', 'p.hang.d': 'Time on the edge with your fingers loaded',
+      'p.rest': 'Rest', 'p.rest.d': 'Time off the board between hangs',
+      'p.reps': 'Reps per set', 'p.reps.d': 'How many hang + rest cycles',
+      'p.sets': 'Sets', 'p.sets.d': 'How many sets in total',
+      'p.setRest': 'Set break', 'p.setRest.d': 'Recovery time between sets',
+      'p.prep': 'Prep time', 'p.prep.d': 'Countdown before you get on the board',
+      'p.tail': 'End-of-set rest', 'p.tail.d': 'Also rest after the last rep, so every set is the same length',
+      'unit.s': 's', 'unit.times': 'reps', 'unit.times.1': 'rep', 'unit.sets': 'sets', 'unit.sets.1': 'set', 'unit.min': 'min',
+      'sum': '<b>{a}</b>s per set · <b>{b}</b> sets · <b>{c}</b> of hanging in total',
+      'stat.week': 'Sessions · 7 days', 'stat.hang': 'Total hang (min)', 'stat.streak': 'Day streak',
+      'log.empty': 'No records yet — finish a session and it will show up here',
+      'foot.note': 'Data stays in this browser only · always warm up before you hang',
+      'log.item': '{h}s on {r}s off × {n} {nu} · {s} {su}',
+      'intro.title': 'How to use',
+      'intro.1.t': 'Set your times', 'intro.1.d': 'Open Settings in the top right — hang, rest, reps and sets are all adjustable.',
+      'intro.2.t': 'Press Start', 'intro.2.d': 'Orange means hang (fingers on the edge), teal means rest (let go).',
+      'intro.3.t': 'Listen', 'intro.3.d': 'A tone marks every change and the last 3 seconds tick. Turn on Voice cues to hear spoken commands.',
+      'intro.ok': 'Got it',
+      'tip.sound': 'Sound cues', 'tip.tick': 'Tick every second', 'tip.voice': 'Voice cues',
+      'tip.help': 'How to use', 'tip.lang': 'Language',
+      'v.on': 'Voice cues on',
+      'v.prep': 'Get ready', 'v.hang': 'Hang', 'v.hangLast': 'Last hang',
+      'v.rest': 'Rest', 'v.setRest': 'Set break', 'v.done': 'Session complete',
+      'v.set': 'Set {s}', 'v.n3': 'Three', 'v.n2': 'Two', 'v.n1': 'One', 'v.sep': ', '
     }
   };
 
+  const LANGS = [
+    { id: 'zh', label: '简', name: '简体中文' },
+    { id: 'tw', label: '繁', name: '繁體中文' },
+    { id: 'en', label: 'EN', name: 'English' }
+  ];
+
   const opts = Object.assign({ sound: true, tick: false, voice: false, lang: 'zh' }, store.opts || {});
+  if (!store.opts || !store.opts.lang) {
+    // 首次访问：英文浏览器给英文界面，其余默认简体中文
+    const nl = (navigator.language || '').toLowerCase();
+    if (nl.startsWith('en')) opts.lang = 'en';
+  }
   const cfg = Object.assign({ hang: 7, rest: 3, reps: 6, sets: 3, setRest: 60, prep: 3, tail: true }, store.cfg || {});
   let log = Array.isArray(store.log) ? store.log : [];
 
@@ -120,16 +187,22 @@
     for (const n in v) s = s.split('{' + n + '}').join(v[n]);
     return s;
   };
+  // 英文单复数：n === 1 时优先用 xxx.1
+  const unit = (k, n) => (n === 1 && I18N[opts.lang] && I18N[opts.lang][k + '.1']) || t(k);
 
   /* ── 预设与参数 ── */
   const PRESETS = [
-    { id: '73', name: { zh: '73 训练', tw: '73 訓練' }, desc: { zh: '7 挂 3 歇 × 6 · 每组 60 秒', tw: '7 掛 3 歇 × 6 · 每組 60 秒' },
+    { id: '73', name: { zh: '73 训练', tw: '73 訓練', en: '7-3 Protocol' },
+      desc: { zh: '7 挂 3 歇 × 6 · 每组 60 秒', tw: '7 掛 3 歇 × 6 · 每組 60 秒', en: '7s on / 3s off × 6 · 60s per set' },
       cfg: { hang: 7, rest: 3, reps: 6, sets: 3, setRest: 60, prep: 3, tail: true } },
-    { id: '90', name: { zh: '90 训练', tw: '90 訓練' }, desc: { zh: '9 挂 5 歇 × 4 · 每组 56 秒', tw: '9 掛 5 歇 × 4 · 每組 56 秒' },
+    { id: '90', name: { zh: '90 训练', tw: '90 訓練', en: '9-5 Protocol' },
+      desc: { zh: '9 挂 5 歇 × 4 · 每组 56 秒', tw: '9 掛 5 歇 × 4 · 每組 56 秒', en: '9s on / 5s off × 4 · 56s per set' },
       cfg: { hang: 9, rest: 5, reps: 4, sets: 3, setRest: 60, prep: 3, tail: true } },
-    { id: 'max', name: { zh: '最大力量', tw: '最大力量' }, desc: { zh: '10 秒 × 3 次 · 每次歇 3 分钟', tw: '10 秒 × 3 次 · 每次歇 3 分鐘' },
+    { id: 'max', name: { zh: '最大力量', tw: '最大力量', en: 'Max strength' },
+      desc: { zh: '10 秒 × 3 次 · 每次歇 3 分钟', tw: '10 秒 × 3 次 · 每次歇 3 分鐘', en: '10s × 3 reps · 3 min rest between' },
       cfg: { hang: 10, rest: 180, reps: 3, sets: 1, setRest: 0, prep: 5, tail: false } },
-    { id: 'easy', name: { zh: '新手起步', tw: '新手起步' }, desc: { zh: '5 挂 5 歇 × 6 · 2 组', tw: '5 掛 5 歇 × 6 · 2 組' },
+    { id: 'easy', name: { zh: '新手起步', tw: '新手起步', en: 'Beginner' },
+      desc: { zh: '5 挂 5 歇 × 6 · 2 组', tw: '5 掛 5 歇 × 6 · 2 組', en: '5s on / 5s off × 6 · 2 sets' },
       cfg: { hang: 5, rest: 5, reps: 6, sets: 2, setRest: 60, prep: 3, tail: true } }
   ];
 
@@ -191,7 +264,8 @@
   }
   function pickVoice() {
     if (!voices.length) loadVoices();
-    const want = opts.lang === 'tw' ? ['zh-tw', 'zh-hk', 'zh'] : ['zh-cn', 'zh-hans', 'zh'];
+    const want = opts.lang === 'en' ? ['en-us', 'en-gb', 'en']
+      : opts.lang === 'tw' ? ['zh-tw', 'zh-hk', 'zh'] : ['zh-cn', 'zh-hans', 'zh'];
     for (const w of want) {
       const v = voices.find(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(w));
       if (v) return v;
@@ -203,7 +277,7 @@
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = opts.lang === 'tw' ? 'zh-TW' : 'zh-CN';
+      u.lang = opts.lang === 'en' ? 'en-US' : opts.lang === 'tw' ? 'zh-TW' : 'zh-CN';
       const v = pickVoice(); if (v) u.voice = v;
       u.rate = rate; u.volume = 1;
       window.speechSynthesis.speak(u);
@@ -215,7 +289,7 @@
     if (p === 'prep') return say(t('v.prep'));
     if (p === 'hang') {
       let s = S.rep === cfg.reps ? t('v.hangLast') : t('v.hang');
-      if (S.rep === 1 && S.set > 1) s = t('v.set', { s: S.set }) + '，' + s;
+      if (S.rep === 1 && S.set > 1) s = t('v.set', { s: S.set }) + t('v.sep') + s;
       return say(s);
     }
     if (p === 'rest') return say(t('v.rest'));
@@ -493,13 +567,16 @@
     el.next.innerHTML = nx ? `<b>${nx}</b>` : '—';
 
     let sub = '';
-    if (p === 'idle') sub = t('sub.idle', { a: perSet(), b: cfg.sets, t: fmtDur(totalHang()) });
+    if (p === 'idle') sub = t('sub.idle', { a: perSet(), b: cfg.sets, t: fmtDur(totalHang()), su: unit('unit.sets', cfg.sets) });
     else if (p === 'setRest') sub = t('sub.setRest', { s: S.set });
     else if (p === 'done') sub = t('sub.done', { t: fmtDur(totalHang()) });
     else sub = t('sub.run', { s: S.set, r: S.rep, n: cfg.reps });
     el.sub.textContent = sub;
 
-    el.plan.innerHTML = t('plan', { h: cfg.hang, r: cfg.rest, n: cfg.reps, s: cfg.sets }) + `<em>${t('plan.edit')}</em>`;
+    el.plan.innerHTML = t('plan', {
+      h: cfg.hang, r: cfg.rest, n: cfg.reps, s: cfg.sets,
+      nu: unit('unit.times', cfg.reps), su: unit('unit.sets', cfg.sets)
+    }) + `<em>${t('plan.edit')}</em>`;
 
     const locked = p !== 'idle' && p !== 'done';
     el.presets.querySelectorAll('button').forEach(b => b.disabled = locked);
@@ -524,7 +601,7 @@
         <div class="lab"><b>${t('p.' + p.key)}</b><span>${t('p.' + p.key + '.d')}</span></div>
         <div class="stepper">
           <button data-key="${p.key}" data-d="-1" aria-label="-">−</button>
-          <output>${cfg[p.key]}<small>${t(p.unit)}</small></output>
+          <output>${cfg[p.key]}<small>${unit(p.unit, cfg[p.key])}</small></output>
           <button data-key="${p.key}" data-d="1" aria-label="+">+</button>
         </div>
       </div>`).join('') + `
@@ -554,17 +631,25 @@
     el.log.innerHTML = log.slice(0, 8).map(e => {
       const d = new Date(e.ts);
       return `<li><span class="t">${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}</span>
-        <span class="v">${t('log.item', { h: e.hang, r: e.rest, n: e.reps, s: e.sets })}</span></li>`;
+        <span class="v">${t('log.item', { h: e.hang, r: e.rest, n: e.reps, s: e.sets, nu: unit('unit.times', e.reps), su: unit('unit.sets', e.sets) })}</span></li>`;
     }).join('');
   }
 
   function applyLang() {
-    document.documentElement.lang = opts.lang === 'tw' ? 'zh-Hant' : 'zh-CN';
+    document.documentElement.lang = opts.lang === 'en' ? 'en' : opts.lang === 'tw' ? 'zh-Hant' : 'zh-CN';
+    document.title = t('doc.title');
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', t('doc.desc'));
     document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
     document.querySelectorAll('[data-i18n-title]').forEach(n => { n.title = t(n.dataset.i18nTitle); });
+    document.querySelectorAll('[data-i18n-label]').forEach(n => { n.setAttribute('aria-label', t(n.dataset.i18nLabel)); });
     $('#btnHelp').title = t('tip.help');
-    $('#btnLang').title = t('tip.lang');
-    $('#btnLang').textContent = opts.lang === 'zh' ? '繁' : '简';
+    const lg = $('#langs');
+    if (lg) lg.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.lang === opts.lang;
+      b.setAttribute('aria-pressed', on);
+      b.title = LANGS.find(l => l.id === b.dataset.lang).name;
+    });
     renderPresets(); renderParams(); renderLog(); renderStatic(); render();
   }
 
@@ -623,8 +708,10 @@
     btnVoice.setAttribute('aria-pressed', opts.voice);
     if (opts.voice) say(t('v.on')); else hush();
   });
-  $('#btnLang').addEventListener('click', () => {
-    opts.lang = opts.lang === 'zh' ? 'tw' : 'zh'; store.opts = opts; save(); applyLang();
+  const lg = $('#langs');
+  if (lg) lg.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lang]'); if (!b || b.dataset.lang === opts.lang) return;
+    opts.lang = b.dataset.lang; store.opts = opts; save(); applyLang();
   });
   $('#btnClearLog').addEventListener('click', () => {
     if (!log.length) return;
