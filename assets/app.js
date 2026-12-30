@@ -59,7 +59,8 @@
       'v.on': '语音提示已开启',
       'v.prep': '准备', 'v.hang': '悬挂', 'v.hangLast': '最后一挂',
       'v.rest': '休息', 'v.setRest': '组间休息', 'v.done': '训练完成',
-      'v.set': '第 {s} 组', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一', 'v.sep': '，'
+      'v.set': '第 {s} 组', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一', 'v.sep': '，',
+      'v.fail': '这台设备无法播放语音，请检查系统是否装了语音引擎，或换用 Chrome 打开'
     },
     tw: {
       'app.title': '岩點', 'app.sub': 'HANG TIMER', 'doc.title': '岩點 · 懸掛計時器',
@@ -111,7 +112,8 @@
       'v.on': '語音提示已開啟',
       'v.prep': '準備', 'v.hang': '懸掛', 'v.hangLast': '最後一掛',
       'v.rest': '休息', 'v.setRest': '組間休息', 'v.done': '訓練完成',
-      'v.set': '第 {s} 組', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一', 'v.sep': '，'
+      'v.set': '第 {s} 組', 'v.n3': '三', 'v.n2': '二', 'v.n1': '一', 'v.sep': '，',
+      'v.fail': '這台裝置無法播放語音，請檢查系統是否裝了語音引擎，或改用 Chrome 開啟'
     },
     en: {
       'app.title': 'Hold', 'app.sub': 'HANG TIMER', 'doc.title': 'Hold · Hang Timer',
@@ -163,7 +165,8 @@
       'v.on': 'Voice cues on',
       'v.prep': 'Get ready', 'v.hang': 'Hang', 'v.hangLast': 'Last hang',
       'v.rest': 'Rest', 'v.setRest': 'Set break', 'v.done': 'Session complete',
-      'v.set': 'Set {s}', 'v.n3': 'Three', 'v.n2': 'Two', 'v.n1': 'One', 'v.sep': ', '
+      'v.set': 'Set {s}', 'v.n3': 'Three', 'v.n2': 'Two', 'v.n1': 'One', 'v.sep': ', ',
+      'v.fail': 'Voice playback is not available on this device — check that a speech engine is installed, or open this page in Chrome'
     }
   };
 
@@ -272,18 +275,98 @@
     }
     return null;
   }
+
+  /* 安卓 Chrome 的 Web Speech 有几个坑，逐个兜住：
+     1) cancel() 之后立刻 speak()，新语句会被一起吞掉 → 先 cancel，隔一拍再 speak
+     2) utterance 没有强引用会被 GC 回收，语音直接不播 → 用 live 数组持有
+     3) 引擎可能卡在 paused → speak 前先 resume()
+     4) 显式指定 voice 在部分安卓机上静默失败 → 失败后去掉 voice 再试一次
+     5) 引擎完全不响应（无中文语音包 / 内置浏览器阉割）→ 看门狗超时后提示用户 */
+  const live = [];
+  let speakTimer = 0, voiceBroken = false, primed = false;
+
+  function fire(text, rate, withVoice) {
+    const ss = window.speechSynthesis;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = opts.lang === 'en' ? 'en-US' : opts.lang === 'tw' ? 'zh-TW' : 'zh-CN';
+    if (withVoice) { const v = pickVoice(); if (v) u.voice = v; }
+    u.rate = rate; u.volume = 1;
+    live.push(u);
+    let started = false, over = false;
+    const drop = () => { const i = live.indexOf(u); if (i >= 0) live.splice(i, 1); };
+    const retry = () => {
+      over = true; drop();
+      if (!withVoice) { voiceBroken = true; note(t('v.fail')); killVoice(); return; }
+      try { ss.cancel(); } catch {}
+      speakTimer = setTimeout(() => { try { fire(text, rate, false); } catch {} }, 160);
+    };
+    u.onstart = () => { started = true; voiceBroken = false; };
+    u.onend = () => { if (!over) { over = true; drop(); } };
+    u.onerror = (e) => {
+      if (over) return;
+      const why = e && e.error;
+      // 被我们自己 cancel 掉的属于正常打断
+      if (why === 'interrupted' || why === 'canceled' || why === 'cancelled') { over = true; drop(); return; }
+      retry();
+    };
+    ss.speak(u);
+    setTimeout(() => {
+      // 引擎已经在出声就不算失败（只是启动慢）
+      if (!started && !over && !ss.speaking) retry();
+    }, 3000);
+  }
+
   function say(text, rate = 1.05) {
-    if (!opts.voice || !TTS || !text) return;
+    if (!opts.voice || !TTS || !text || voiceBroken) return;
+    const ss = window.speechSynthesis;
     try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = opts.lang === 'en' ? 'en-US' : opts.lang === 'tw' ? 'zh-TW' : 'zh-CN';
-      const v = pickVoice(); if (v) u.voice = v;
-      u.rate = rate; u.volume = 1;
-      window.speechSynthesis.speak(u);
+      if (ss.paused) ss.resume();
+      clearTimeout(speakTimer);
+      if (ss.speaking || ss.pending) {
+        ss.cancel();
+        speakTimer = setTimeout(() => { try { fire(text, rate, true); } catch {} }, 140);
+      } else {
+        fire(text, rate, true);
+      }
     } catch {}
   }
-  function hush() { if (TTS) { try { window.speechSynthesis.cancel(); } catch {} } }
+
+  /* 安卓 Chrome 要求首次发声必须发生在用户手势里，否则后续调用全部静默失败。
+     所以在点击「开始 / 语音开关」时先用一次静音发声把引擎解锁。 */
+  function prime() {
+    if (!TTS || primed) return;
+    primed = true;
+    try {
+      const ss = window.speechSynthesis;
+      if (ss.paused) ss.resume();
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      u.lang = opts.lang === 'en' ? 'en-US' : opts.lang === 'tw' ? 'zh-TW' : 'zh-CN';
+      live.push(u);
+      u.onend = u.onerror = () => { const i = live.indexOf(u); if (i >= 0) live.splice(i, 1); };
+      ss.speak(u);
+    } catch {}
+  }
+  function hush() {
+    if (!TTS) return;
+    clearTimeout(speakTimer);
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+
+  /* 轻提示（语音不可用等场景） */
+  let noteTimer = 0;
+  function note(msg) {
+    const box = $('#toast'); if (!box) return;
+    box.textContent = msg;
+    box.classList.add('on');
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => box.classList.remove('on'), 4600);
+  }
+  // 确认语音不可用：把开关关掉，避免界面显示「已开启」却没有声音
+  function killVoice() {
+    opts.voice = false; store.opts = opts; save();
+    const b = $('#btnVoice'); if (b) b.setAttribute('aria-pressed', 'false');
+  }
 
   function speakPhase(p) {
     if (p === 'prep') return say(t('v.prep'));
@@ -356,6 +439,7 @@
   }
 
   function start() {
+    if (opts.voice) prime();
     if (S.phase === 'idle' || S.phase === 'done') {
       S.rep = 1; S.set = 1; S.tail = false;
       enter(cfg.prep > 0 ? 'prep' : 'hang');
@@ -706,8 +790,11 @@
   btnVoice.addEventListener('click', () => {
     opts.voice = !opts.voice; store.opts = opts; save();
     btnVoice.setAttribute('aria-pressed', opts.voice);
-    if (opts.voice) say(t('v.on')); else hush();
+    if (opts.voice) { voiceBroken = false; prime(); say(t('v.on')); } else hush();
   });
+  // 安卓要求首次发声必须在用户手势内：任何一次点击 / 按键都先把引擎解锁
+  ['pointerdown', 'touchend', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, () => { if (opts.voice) prime(); }, { passive: true }));
   const lg = $('#langs');
   if (lg) lg.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-lang]'); if (!b || b.dataset.lang === opts.lang) return;
@@ -761,4 +848,8 @@
   morphTo('idle');
   applyLang();
   if (!store.intro) showIntro();
+  // 页面从后台切回前台时，引擎可能卡在 paused
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && TTS && opts.voice) { try { window.speechSynthesis.resume(); } catch {} }
+  });
 })();
